@@ -1,7 +1,8 @@
 :root {
-  /* Sampled from the project diagrams so the transparent PNGs sit on their own blue. */
-  --navy: #163760;
-  --navy-deep: #102a4a;
+  /* The deep blue of the peerswap-web menu bar. The diagrams are
+     transparent PNGs drawn in white, so they sit on it directly. */
+  --navy: #001072;
+  --navy-deep: #000a4d;
   --panel: #3c464f;
   --ink: #eef2f7;
   --muted: #a8b6c8;
