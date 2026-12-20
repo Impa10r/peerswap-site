@@ -1,9 +1,9 @@
 :root {
-  /* The deep blue of the peerswap-web menu bar. The diagrams are
-     transparent PNGs drawn in white, so they sit on it directly. */
-  --navy: #001072;
-  --navy-deep: #000a4d;
-  --panel: #3c464f;
+  /* All three are peerswap-web's: the menu bar from its styles.css,
+     the page and box colours from the Bulma dark theme it ships. */
+  --bar: #001072;
+  --page: #1f2424;
+  --panel: #343c3d;
   --ink: #eef2f7;
   --muted: #a8b6c8;
   --accent: #e8970f;
@@ -20,7 +20,7 @@ html { font-size: 15px; scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: var(--navy);
+  background: var(--page);
   color: var(--ink);
   font: 400 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
@@ -42,7 +42,7 @@ a:hover { color: #a8d8ff; }
 .site-header {
   position: sticky;
   top: 0;
-  background: var(--navy);
+  background: var(--bar);
   z-index: 10;
 }
 
@@ -90,7 +90,7 @@ a:hover { color: #a8d8ff; }
   right: 0;
   top: calc(100% + 4px);
   min-width: 17rem;
-  background: var(--navy-deep);
+  background: var(--panel);
   border: 1px solid var(--rule);
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -142,7 +142,7 @@ h1 {
 .notice {
   border: 1px solid var(--rule);
   border-left: 4px solid var(--accent);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--panel);
   border-radius: 6px;
   padding: 1rem 1.25rem;
   margin: 0 0 2.5rem;
