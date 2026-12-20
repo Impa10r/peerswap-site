@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PeerSwap &mdash; P2P BTC LN Balancing Protocol</title>
+<meta name="description" content="PeerSwap lets Lightning Network nodes balance their channels with atomic swaps made directly with their peers. No coordinator, no third-party rent collector.">
+<link rel="stylesheet" href="assets/style.css">
+<meta property="og:title" content="PeerSwap — P2P BTC LN Balancing Protocol">
+<meta property="og:description" content="Balance Lightning channels with atomic swaps made directly with your peers. No coordinator, no third-party rent collector.">
+<meta property="og:type" content="website">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <img src="assets/img/banner.png" alt="PeerSwap: P2P BTC LN Balancing Protocol" width="1199" height="276">
+    <h1>PeerSwap &mdash; P2P BTC LN Balancing Protocol</h1>
+    <p class="tagline">Balance your Lightning channels by swapping directly with the peer on the other end.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="notice">
+    <p><strong>This site is maintained by the community fork, not by the original PeerSwap project.</strong></p>
+    <p>The original project at <a href="https://github.com/ElementsProject/peerswap">ElementsProject/peerswap</a>
+    announced end of life on 30 April 2027. Development continues in a fork at
+    <a href="https://github.com/Impa10r/peerswap">Impa10r/peerswap</a>, with the web interface at
+    <a href="https://github.com/Impa10r/peerswap-web">Impa10r/peerswap-web</a>.</p>
+    <p>The explanatory material below is reproduced from the original project's site. Running a Lightning
+    node with any swap software carries risk; read the release notes and security advisories before you deploy it.</p>
+  </div>
+
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#spec">Full Spec and Github Repo</a></li>
+      <li><a href="#why">Why PeerSwap?</a></li>
+      <li><a href="#what">What does PeerSwap do?</a></li>
+      <li><a href="#benefits">Benefits of PeerSwap</a></li>
+      <li><a href="#comparison">Balancing Solutions Comparison</a></li>
+      <li><a href="#swaps">PeerSwap Swaps</a></li>
+      <li><a href="#types">Types of Swaps</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>PeerSwap enables Lightning Network nodes to balance their channels by facilitating atomic swaps with
+    direct peers. PeerSwap enhances decentralization of the Lightning Network by enabling all nodes to be
+    their own swap provider. No centralized coordinator, no 3rd party rent collector, and lowest cost channel
+    balancing means small nodes can better compete with large nodes.</p>
+    <p>PeerSwap currently has a working implementation for both CLN and LND nodes.</p>
+    <p>At the moment PeerSwap is suitable for power node operators with Linux command line skills.
+    Implementations of control panel GUI interfaces are currently underway which will make PeerSwap easier to
+    use for ordinary end users.</p>
+    <p>Join the Discord chat for discussion and support:
+    <a href="https://discord.gg/MSNt8eyZrT">discord.gg/MSNt8eyZrT</a></p>
+  </section>
+
+  <section id="spec">
+    <h2>Full Spec and Github Repo</h2>
+    <p>The proposed protocol specification and Github repository can be found at
+    <a href="https://github.com/ElementsProject/peerswap">github.com/ElementsProject/peerswap</a>.
+    The maintained fork lives at <a href="https://github.com/Impa10r/peerswap">github.com/Impa10r/peerswap</a>.</p>
+  </section>
+
+  <section id="why">
+    <h2>Why PeerSwap?</h2>
+
+    <h3>Most Difficult Problem: LN Channel Balancing</h3>
+    <ul>
+      <li>Most capital tied up in LN channels is stuck forever in unbalanced channels.</li>
+      <li>Unbalanced channels are significantly less productive. Routing algorithms remember failures and try
+      them less often.</li>
+      <li>Most people want channels to be balanced at 50%.</li>
+      <li>Most existing guides encourage opening more channels as the &ldquo;solution&rdquo;.</li>
+      <li>Most existing solutions utilize multi-hop routes.</li>
+    </ul>
+
+    <figure>
+      <img src="assets/img/unbalanced-channels.png"
+           alt="A chart of channel balances: most bars sit far to one side of the 50% midline."
+           width="1600" height="887" loading="lazy">
+      <figcaption>Visualization: Mostly unbalanced channels</figcaption>
+    </figure>
+
+    <h3>Multi-Hop Balancing can be considered Harmful</h3>
+    <ul>
+      <li>Most existing solutions utilize multi-hop routes to balance your immediate channels.</li>
+      <li>Multi-hop is very unreliable because:
+        <ul>
+          <li>By design you don&rsquo;t know what the capacity is of other nodes.</li>
+          <li>Often balancing your own channel causes other node&rsquo;s channels to become unbalanced.</li>
+        </ul>
+      </li>
+      <li>Cooperative circular balancing can be zero cost and beneficial &mdash; but this is rare and labor
+      intensive requiring real-time communication between 2+ node operators.</li>
+      <li>Unsolicited (normal) circular balancing is parasitic.
+        <ul>
+          <li>Nodes who charge a higher proportional feerate prey upon any available liquidity of lesser priced
+          competitors &mdash; a.k.a. victims.</li>
+        </ul>
+      </li>
+      <li>Ultimately can&rsquo;t escape the zero sum game.
+        <ul>
+          <li>Need some other method that does not add to the overall problem.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <figure>
+      <img src="assets/img/circular-rebalancing.png"
+           alt="Diagram of a circular rebalancing route passing through other operators' channels."
+           width="1600" height="1491" loading="lazy">
+      <figcaption>Unsolicited circular multi-hop balancing rarely works or is most often parasitic</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/img/multihop-unreliable.png"
+           alt="Diagram of a multi-hop balancing attempt failing along the route."
+           width="1600" height="970" loading="lazy">
+      <figcaption>Multi-hop balancing is most often unreliable</figcaption>
+    </figure>
+  </section>
+
+  <section id="what">
+    <h2>What does PeerSwap do?</h2>
+    <ul>
+      <li>On-chain atomic swap negotiated over custom-message with direct peers.</li>
+      <li>Opposite approach to most existing balancing methods.
+        <ul>
+          <li>If you balance channel only with direct peers it is very reliable.</li>
+        </ul>
+      </li>
+      <li>Rather than opening more and bigger channels, you can cheaply refill channels you already have to the
+      desired balance.</li>
+      <li>Fixes balance without harming other nodes.</li>
+      <li>Opening new channels is recommended not for the purpose of balancing, but if you want a more direct
+      connection with a frequent source/destination node.</li>
+      <li>Multiple optional swap types.
+        <ul>
+          <li>Currently BTC &amp; L-BTC onchain swaps.</li>
+          <li>Additional wallet options can be implemented.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <figure>
+      <img src="assets/img/balance-to-50.png"
+           alt="Diagram of a swap moving funds on-chain to bring a channel back to a 50% balance."
+           width="1600" height="1576" loading="lazy">
+      <figcaption>Balance channel to 50%</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/img/channels-want-50.png"
+           alt="A chart of target channel balances: nearly all sit at 50%, with one at 100%."
+           width="1598" height="1600" loading="lazy">
+      <figcaption>Most channels want 50%. That one channel wants to be 100% because their mining pool makes
+      mostly outgoing payments.</figcaption>
+    </figure>
+  </section>
+
+  <section id="benefits">
+    <h2>Benefits of PeerSwap</h2>
+    <ul>
+      <li>Simple &mdash; works with existing LN nodes of today.</li>
+      <li>Lowest cost balancing and rebalancing.</li>
+      <li>Reliable because of single hop.</li>
+      <li>Fully P2P and decentralized. No coordinator. No 3rd party data collection.</li>
+      <li>Don&rsquo;t need to open yet more channels for balancing.
+        <ul>
+          <li>Reduces Hot Wallet Risk.</li>
+          <li>Reduces Cost of Capital.</li>
+          <li>More channels == More unproductive.</li>
+        </ul>
+      </li>
+      <li>Reduces need to pay for incoming capacity.</li>
+      <li>End-users don&rsquo;t need to open new channels if they don&rsquo;t want to!</li>
+    </ul>
+
+    <figure>
+      <img src="assets/img/unbalanced-channels.png"
+           alt="Before: channel balances scattered far from the 50% midline."
+           width="1600" height="887" loading="lazy">
+      <figcaption>Before: channels drift away from the middle.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/img/balanced-channels.png"
+           alt="After: channel balances clustered evenly around the 50% midline."
+           width="1600" height="888" loading="lazy">
+      <figcaption>After: channels refilled to the balance their operator wants.</figcaption>
+    </figure>
+  </section>
+
+  <section id="comparison">
+    <h2>Balancing Solutions Comparison</h2>
+    <div class="table-scroll">
+      <table>
+        <caption>How PeerSwap compares with other ways to balance a Lightning channel.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Solution</th>
+            <th scope="col">Decentralized</th>
+            <th scope="col">Reliability</th>
+            <th scope="col">Cost</th>
+            <th scope="col">Ease of Use</th>
+            <th scope="col">Privity</th>
+            <th scope="col">UTXO Privacy</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Circular Route</th>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="no" aria-hidden="true">&times;</span> multihop<span class="sr-only">, no</span></td>
+            <td>$</td>
+            <td><span class="no" aria-hidden="true">&times;</span> Manual<span class="sr-only">, no</span></td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td>Requires multi-human intervention</td>
+          </tr>
+          <tr>
+            <th scope="row">Lightning Loop</th>
+            <td><span class="no" aria-hidden="true">&times;</span><span class="sr-only">No</span></td>
+            <td><span class="no" aria-hidden="true">&times;</span> multihop<span class="sr-only">, no</span></td>
+            <td>$$</td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="meh" aria-hidden="true">&ndash;</span><span class="sr-only">Partial</span></td>
+            <td>Production service</td>
+          </tr>
+          <tr>
+            <th scope="row">Lightning Pool</th>
+            <td><span class="no" aria-hidden="true">&times;</span><span class="sr-only">No</span></td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td>$$$</td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="meh" aria-hidden="true">&ndash;</span><span class="sr-only">Partial</span></td>
+            <td><span class="meh" aria-hidden="true">&ndash;</span><span class="sr-only">Partial</span></td>
+            <td>Production service</td>
+          </tr>
+          <tr>
+            <th scope="row">Liquidity Ads</th>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td>$$$</td>
+            <td><span class="meh" aria-hidden="true">&ndash;</span> Needs UX<span class="sr-only">, partial</span></td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td>C-Lightning deployed draft specification</td>
+          </tr>
+          <tr>
+            <th scope="row">Boltz.exchange</th>
+            <td><span class="no" aria-hidden="true">&times;</span><span class="sr-only">No</span></td>
+            <td><span class="no" aria-hidden="true">&times;</span> multihop<span class="sr-only">, no</span></td>
+            <td>$$$</td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="meh" aria-hidden="true">&ndash;</span><span class="sr-only">Partial</span></td>
+            <td><span class="meh" aria-hidden="true">&ndash;</span><span class="sr-only">Partial</span></td>
+            <td>Production service</td>
+          </tr>
+          <tr>
+            <th scope="row">Dual Funding</th>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td>$</td>
+            <td><span class="meh" aria-hidden="true">&ndash;</span> Needs UX<span class="sr-only">, partial</span></td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="no" aria-hidden="true">&times;</span><span class="sr-only">No</span></td>
+            <td>Balanced only once at opening</td>
+          </tr>
+          <tr>
+            <th scope="row">Splicing</th>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="unk" aria-hidden="true">?</span><span class="sr-only">Unknown</span></td>
+            <td>$$</td>
+            <td><span class="unk" aria-hidden="true">?</span> Needs UX<span class="sr-only">, unknown</span></td>
+            <td><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td><span class="no" aria-hidden="true">&times;</span><span class="sr-only">No</span></td>
+            <td>High Complexity, Not yet implemented</td>
+          </tr>
+          <tr>
+            <th scope="row" class="highlight">PeerSwap</th>
+            <td class="highlight"><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td class="highlight"><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td class="highlight">$</td>
+            <td class="highlight"><span class="meh" aria-hidden="true">&ndash;</span> Needs UX<span class="sr-only">, partial</span></td>
+            <td class="highlight"><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td class="highlight"><span class="yes" aria-hidden="true">&check;</span><span class="sr-only">Yes</span></td>
+            <td class="highlight">CLN/LND prototype and draft specification</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="swaps">
+    <h2>PeerSwap Swaps</h2>
+    <p>The opening transaction of a swap is locked with a script offering three spending paths:</p>
+    <figure>
+      <img src="assets/img/swap-script.png"
+           alt="Miniscript policy or(and(pk(A), or(pk(B), sha256(H))), and(pk(B), after(N))) branching into three spending paths: Alice's signature revealing the preimage; Alice and Bob together as a future Taproot keypath; and Bob's signature N blocks after confirmation."
+           width="2348" height="962" loading="lazy">
+      <figcaption>
+        <code>or(and(pk(A), or(pk(B),sha256(H))),and(pk(B),after(N)))</code> &mdash;
+        claim with Alice&rsquo;s signature and the preimage, cooperate with both signatures
+        (a future Taproot keypath), or refund to Bob N blocks after confirmation.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="types">
+    <h2>Types of Swaps</h2>
+    <div class="table-scroll">
+      <table>
+        <caption>* Other chains: anything that can spend while revealing a preimage.</caption>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col" class="highlight">Bitcoin chain</th>
+            <th scope="col">Liquid chain</th>
+            <th scope="col">Other chains*</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Asset</th>
+            <td class="highlight">BTC</td>
+            <td>L-BTC</td>
+            <td><span class="unk">?</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Time until Swap</th>
+            <td class="highlight">3 Confirmations (~30+ min)</td>
+            <td>2 Confirmations (2+ min)</td>
+            <td><span class="unk">?</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Amount Privacy</th>
+            <td class="highlight">Public</td>
+            <td>Blinded</td>
+            <td><span class="unk">?</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Wallet</th>
+            <td class="highlight">LN-Node Native Wallet</td>
+            <td>Elementsd Wallet, GDK</td>
+            <td><span class="unk">?</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Benefits</th>
+            <td class="highlight">Totally trustless</td>
+            <td>Predictable time to completion</td>
+            <td><span class="unk">?</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Drawbacks</th>
+            <td class="highlight">Variable time until swap</td>
+            <td>Federated custody</td>
+            <td><span class="unk">?</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+
+    <details open>
+      <summary>Why should use PeerSwap instead of centralized markets for submarine swaps?</summary>
+      <p><strong>More Reliable</strong> &mdash; PeerSwap is significantly more reliable because you are not
+      reliant on unknown channel balances, random network degredation, and slow routing attempts as often occur
+      with multi-hop routes.</p>
+      <p><strong>Lower Cost</strong> &mdash; PeerSwap is the lowest cost because there is no 3rd party
+      coordinator or intermediary nodes to collect rent.</p>
+      <p><strong>More Private</strong> &mdash; Swaps are entirely between two consenting nodes. Nobody else is
+      able to record details like who swapped.</p>
+    </details>
+
+    <details>
+      <summary>What is the difference between splicing and PeerSwap?</summary>
+      <p>Both PeerSwap and splicing (through Phoenix Wallet) are now usable on mainnet. Splicing is in general
+      better, though PeerSwap can be attractive more for L-BTC swaps that don&rsquo;t touch the mainnet
+      blockchain at all. Splicing and PeerSwap L-BTC swaps are both good for mainnet efficiency.</p>
+    </details>
+
+    <details>
+      <summary>What is the difference between liquidity-ads and PeerSwap?</summary>
+      <p>Liquidity Ads is a great way to lease new channels to be opened toward you for the purpose of gaining
+      incoming capacity. New channels add new capacity in a desired direction but only once.</p>
+      <p>PeerSwap lets you repeatedly refill your existing channels at a cost lower than opening, closing, and
+      maintaining additional channels.</p>
+    </details>
+
+    <details>
+      <summary>Why PeerSwap instead of opening more channels?</summary>
+      <p>PeerSwap can be more tolerant of onchain confirmation delay than LN channel open/close so BTC onchain
+      fee rates could be lower. Large service providers like stores often close channels when they are depleted
+      because it is capital inefficient to leave them open while unbalanced. Channel closing is often
+      unexpectedly expensive so it is beneficial to reduce the frequency of channel closures.</p>
+      <p>It is more capital efficient to refill channels that already exist rather than open yet more channels
+      with the same peer in order to improve your routing capacity.</p>
+      <p>PeerSwap nodes have the option of alternate swap assets. For example Liquid L-BTC can be faster and
+      with greater transaction privacy (with some trade offs). Additional optional swap methods can be added to
+      PeerSwap for users who want them without affecting users who don&rsquo;t.</p>
+    </details>
+
+    <details>
+      <summary>Why test with Signet instead of Testnet?</summary>
+      <p>PeerSwap supports Bitcoin testnet3 but we strongly recommend instead testing with Bitcoin Signet.
+      Testnet has significant reliability problems like often no blocks, or too many blocks, or sometimes
+      10,000 block reorgs. If your goal is to test software integrations dealing with chaotic situations like
+      reorgs or for race conditions you should be using regtest where you have control of that chaos.</p>
+    </details>
+  </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Explanatory text and diagrams reproduced from the original PeerSwap project site at
+    <a href="https://www.peerswap.dev">peerswap.dev</a>, with the end-of-life notice removed.</p>
+    <p>PeerSwap is MIT licensed. Original project:
+    <a href="https://github.com/ElementsProject/peerswap">ElementsProject/peerswap</a> &middot;
+    Maintained fork: <a href="https://github.com/Impa10r/peerswap">Impa10r/peerswap</a> &middot;
+    Web UI: <a href="https://github.com/Impa10r/peerswap-web">Impa10r/peerswap-web</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

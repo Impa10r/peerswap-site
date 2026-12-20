@@ -1,0 +1,231 @@
+:root {
+  /* Sampled from the project diagrams so the transparent PNGs sit on their own blue. */
+  --navy: #163760;
+  --navy-deep: #102a4a;
+  --panel: #3c464f;
+  --ink: #eef2f7;
+  --muted: #a8b6c8;
+  --accent: #e8970f;
+  --ok: #3aa884;
+  --rule: rgba(255, 255, 255, 0.14);
+  --measure: 56rem;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+.wrap {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+a { color: #7fc3ff; }
+a:hover { color: #a8d8ff; }
+
+/* ---------- Masthead ---------- */
+
+.masthead {
+  padding: 2.5rem 0 1rem;
+  text-align: center;
+}
+
+.masthead img {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  line-height: 1.2;
+  margin: 1rem 0 0.5rem;
+  font-weight: 700;
+}
+
+.tagline {
+  color: var(--muted);
+  margin: 0 0 1.5rem;
+}
+
+/* ---------- Fork notice ---------- */
+
+.notice {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin: 0 0 2rem;
+  font-size: 0.97rem;
+}
+
+.notice p { margin: 0.4rem 0; }
+.notice p:first-child { margin-top: 0; }
+.notice p:last-child { margin-bottom: 0; }
+.notice strong { color: #ffd591; }
+
+/* ---------- Table of contents ---------- */
+
+nav.toc {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 1rem 0;
+  margin-bottom: 2.5rem;
+}
+
+nav.toc ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.95rem;
+}
+
+/* ---------- Sections ---------- */
+
+section { margin: 0 0 3.5rem; scroll-margin-top: 1rem; }
+
+h2 {
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  margin: 0 0 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--accent);
+  display: inline-block;
+}
+
+h3 {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.75rem;
+  color: #ffd591;
+}
+
+ul { padding-left: 1.3rem; }
+li { margin: 0.4rem 0; }
+li > ul { margin-top: 0.4rem; }
+
+figure { margin: 2rem 0; }
+
+figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+figcaption {
+  color: var(--muted);
+  font-size: 0.92rem;
+  text-align: center;
+  margin-top: 0.6rem;
+  font-style: italic;
+}
+
+/* ---------- Tables ---------- */
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 46rem;
+  font-size: 0.95rem;
+}
+
+caption {
+  caption-side: bottom;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-style: italic;
+  padding-top: 0.75rem;
+  text-align: left;
+}
+
+th, td {
+  padding: 0.6rem 0.75rem;
+  text-align: center;
+  border-bottom: 1px dotted var(--rule);
+}
+
+thead th {
+  border-bottom: 2px solid var(--rule);
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+}
+
+tbody th {
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+tbody tr:hover td,
+tbody tr:hover th { background: rgba(255, 255, 255, 0.05); }
+
+td.highlight, th.highlight { background: rgba(255, 255, 255, 0.07); }
+
+.yes { color: var(--ok); font-weight: 700; }
+.no { color: #e06060; font-weight: 700; }
+.meh { color: var(--accent); font-weight: 700; }
+.unk { color: var(--muted); font-weight: 700; }
+
+/* Icons carry meaning, so pair each with text for screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- FAQ ---------- */
+
+details {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.9rem 0;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: #ffd591;
+  list-style-position: outside;
+}
+
+summary:hover { color: #ffe3b3; }
+details[open] summary { margin-bottom: 0.6rem; }
+details p:last-child { margin-bottom: 0; }
+
+/* ---------- Footer ---------- */
+
+footer {
+  border-top: 1px solid var(--rule);
+  margin-top: 3rem;
+  padding: 2rem 0 3rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+footer p { margin: 0.5rem 0; }
+
+@media (max-width: 480px) {
+  body { font-size: 1rem; }
+  .wrap { padding: 0 1rem; }
+}
