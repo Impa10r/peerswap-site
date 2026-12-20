@@ -12,15 +12,42 @@
 </head>
 <body>
 
-<header class="masthead">
-  <div class="wrap">
-    <img src="assets/img/banner.png" alt="PeerSwap: P2P BTC LN Balancing Protocol" width="1199" height="276">
-    <h1>PeerSwap &mdash; P2P BTC LN Balancing Protocol</h1>
-    <p class="tagline">Balance your Lightning channels by swapping directly with the peer on the other end.</p>
+<header class="site-header">
+  <div class="logo-container">
+    <div class="left-logo">
+      <a href="#top" title="Back to top"><img class="logo" src="assets/img/banner.png" alt="PEERSWAP"></a>
+    </div>
+    <div class="right-logo">
+      <details class="dropdown" id="nav">
+        <summary class="menu-button" aria-label="Open navigation menu" title="Menu">
+          <span class="icon" aria-hidden="true">&#9776;</span>
+        </summary>
+        <nav class="dropdown-menu" aria-label="Sections">
+          <a class="dropdown-item" href="#overview">Overview</a>
+          <a class="dropdown-item" href="#spec">Full Spec and Github Repo</a>
+          <a class="dropdown-item" href="#why">Why PeerSwap?</a>
+          <a class="dropdown-item" href="#what">What does PeerSwap do?</a>
+          <a class="dropdown-item" href="#benefits">Benefits of PeerSwap</a>
+          <a class="dropdown-item" href="#comparison">Balancing Solutions Comparison</a>
+          <a class="dropdown-item" href="#swaps">PeerSwap Swaps</a>
+          <a class="dropdown-item" href="#types">Types of Swaps</a>
+          <a class="dropdown-item" href="#faq">FAQ</a>
+          <hr class="dropdown-divider">
+          <a class="dropdown-item" href="https://github.com/Impa10r/peerswap" target="_blank" rel="noopener">PeerSwap &#8599;</a>
+          <a class="dropdown-item" href="https://github.com/Impa10r/peerswap-web" target="_blank" rel="noopener">Web UI &#8599;</a>
+          <a class="dropdown-item" href="https://discord.gg/MSNt8eyZrT" target="_blank" rel="noopener">Discord &#8599;</a>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
 
-<div class="wrap">
+<div class="wrap" id="top">
+
+  <div class="page-title">
+    <h1>P2P BTC LN Balancing Protocol</h1>
+    <p class="tagline">Balance your Lightning channels by swapping directly with the peer on the other end.</p>
+  </div>
 
   <div class="notice">
     <p><strong>This site is maintained by the community fork, not by the original PeerSwap project.</strong></p>
@@ -31,20 +58,6 @@
     <p>The explanatory material below is reproduced from the original project's site. Running a Lightning
     node with any swap software carries risk; read the release notes and security advisories before you deploy it.</p>
   </div>
-
-  <nav class="toc" aria-label="Contents">
-    <ol>
-      <li><a href="#overview">Overview</a></li>
-      <li><a href="#spec">Full Spec and Github Repo</a></li>
-      <li><a href="#why">Why PeerSwap?</a></li>
-      <li><a href="#what">What does PeerSwap do?</a></li>
-      <li><a href="#benefits">Benefits of PeerSwap</a></li>
-      <li><a href="#comparison">Balancing Solutions Comparison</a></li>
-      <li><a href="#swaps">PeerSwap Swaps</a></li>
-      <li><a href="#types">Types of Swaps</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ol>
-  </nav>
 
   <main>
 
@@ -436,6 +449,30 @@
     Web UI: <a href="https://github.com/Impa10r/peerswap-web">Impa10r/peerswap-web</a></p>
   </div>
 </footer>
+
+<script>
+// The menu is a <details> element, so it already works without JavaScript.
+// This only closes it again the way people expect.
+(function () {
+  var nav = document.getElementById("nav");
+  if (!nav) return;
+
+  document.addEventListener("click", function (e) {
+    if (nav.open && !nav.contains(e.target)) nav.open = false;
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && nav.open) {
+      nav.open = false;
+      nav.querySelector("summary").focus();
+    }
+  });
+
+  nav.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", function () { nav.open = false; });
+  });
+})();
+</script>
 
 </body>
 </html>
