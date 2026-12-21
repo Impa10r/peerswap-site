@@ -14,7 +14,8 @@ searched and translated.
 ```
 index.html        the whole site, one page
 assets/style.css  styles
-assets/img/       diagrams, PNG (the originals were served with a .jpg extension)
+assets/img/       diagrams, PNG (the originals were served with a .jpg extension),
+                  and the favicons, which are the ones peerswap-web serves
 .nojekyll         serve the files as they are, without Jekyll
 ```
 
